@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>テキサスポーカー - 世界のアソビ大全51風</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background-color: #2c1a10;
+      color: #fef3c7;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    /* torne / XMB風 グラデーション背景アニメーション */
+    @keyframes lobbyBgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .lobby-backdrop {
+      background: linear-gradient(-45deg, #2b160a, #13462f, #4c2711, #19384a, #2f1a0d);
+      background-size: 320% 320%;
+      animation: lobbyBgShift 18s ease-in-out infinite;
+    }
+
+    /* torne風 シルクウェーブアニメーション */
+    @keyframes torneRibbonA {
+      0% { transform: translateX(-8%) translateY(0%) scaleY(1); }
+      50% { transform: translateX(6%) translateY(-4%) scaleY(1.12); }
+      100% { transform: translateX(-8%) translateY(0%) scaleY(1); }
+    }
+    @keyframes torneRibbonB {
+      0% { transform: translateX(7%) translateY(2%) scaleY(1.08); }
+      50% { transform: translateX(-7%) translateY(-3%) scaleY(0.92); }
+      100% { transform: translateX(7%) translateY(2%) scaleY(1.08); }
+    }
+    .torne-ribbon-a {
+      animation: torneRibbonA 16s ease-in-out infinite;
+    }
+    .torne-ribbon-b {
+      animation: torneRibbonB 21s ease-in-out infinite;
+    }
+
+    /* 背景の浮遊トランプアニメーション */
+    @keyframes floatCardDrift {
+      0% { transform: translateY(16px) rotate(var(--r-start, -12deg)); opacity: 0.2; }
+      50% { transform: translateY(-20px) rotate(var(--r-end, 10deg)); opacity: 0.38; }
+      100% { transform: translateY(16px) rotate(var(--r-start, -12deg)); opacity: 0.2; }
+    }
+    .floating-home-card {
+      animation: floatCardDrift 10s ease-in-out infinite;
+    }
+
+    /* 背景の浮遊トランプマーク（♠ ♥ ♦ ♣）アニメーション */
+    @keyframes floatSuitDrift {
+      0% { transform: translateY(22px) rotate(-10deg) scale(0.95); opacity: 0.16; }
+      50% { transform: translateY(-26px) rotate(12deg) scale(1.06); opacity: 0.34; }
+      100% { transform: translateY(22px) rotate(-10deg) scale(0.95); opacity: 0.16; }
+    }
+    .floating-suit-item {
+      animation: floatSuitDrift 8.5s ease-in-out infinite;
+    }
+
+    /* 重厚な木目調フレーム（外枠） */
+    .wood-frame {
+      background: linear-gradient(145deg, #6b3e21 0%, #462612 50%, #2d1609 100%);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.75),
+        inset 0 2px 2px rgba(255, 224, 178, 0.28),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    /* 深緑のフェルトテーブル（内側マット） */
+    .felt-table {
+      background-color: #155336;
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(52, 168, 114, 0.36) 0%, rgba(12, 56, 36, 0.92) 78%, rgba(7, 36, 23, 0.98) 100%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 2px, transparent 2px, transparent 6px);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .btn-toy {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.12s ease;
+    }
+    .btn-toy:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+    .btn-toy:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    .btn-toy:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    /* トランプカードデザイン */
+    .playing-card {
+      position: relative;
+      background: linear-gradient(165deg, #ffffff 0%, #f8fafc 70%, #e2e8f0 100%);
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.42);
+      overflow: hidden;
+    }
+    .card-back {
+      position: relative;
+      background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 50%, #450a0a 100%);
+      border-radius: 10px;
+      border: 2px solid #fde68a;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+    .card-back::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 6px;
+      border: 1px dashed rgba(253, 230, 138, 0.55);
+      background-image: repeating-linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0.06) 0px,
+        rgba(255, 255, 255, 0.06) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+
+    /* カード出現・めくりアニメーション */
+    @keyframes cardDealPop {
+      0% {
+        opacity: 0;
+        transform: translateY(-18px) scale(0.75) rotateY(70deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotateY(0deg);
+      }
+    }
+    .card-reveal {
+      animation: cardDealPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 勝利ハイライトカード */
+    .card-winner-glow {
+      border: 2.5px solid #fbbf24 !important;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.85), 0 6px 14px rgba(0,0,0,0.45) !important;
+      transform: translateY(-4px);
+    }
+
+    /* 手番プレイヤーのパルス枠 */
+    @keyframes activeSeatPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.85), 0 0 18px rgba(251, 191, 36, 0.45); }
+      50% { box-shadow: 0 0 0 3px rgba(253, 224, 71, 1), 0 0 26px rgba(251, 191, 36, 0.75); }
+    }
+    .seat-active {
+      animation: activeSeatPulse 1.5s ease-in-out infinite;
+      border-color: #fde047 !important;
+      background-color: rgba(120, 53, 15, 0.55) !important;
+    }
+
+    /* ロード画面スピナー */
+    @keyframes cardSpin3D {
+      0% { transform: rotateY(0deg) scale(1); }
+      50% { transform: rotateY(180deg) scale(1.08); }
+      100% { transform: rotateY(360deg) scale(1); }
+    }
+    .spin-card-3d {
+      animation: cardSpin3D 1.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-[100dvh] w-full">
+
+  <!-- 背景エフェクトレイヤー（シルクウェーブ＆浮遊トランプ） -->
+  <div class="lobby-backdrop pointer-events-none fixed inset-0 overflow-hidden z-0">
+    <!-- シルクウェーブ1 -->
+    <svg class="torne-ribbon-a absolute -left-[15%] top-[18%] w-[130%] h-[42vh] opacity-35" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="torneGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.02" />
+          <stop offset="35%" stop-color="#fde68a" stop-opacity="0.24" />
+          <stop offset="70%" stop-color="#34d399" stop-opacity="0.18" />
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#torneGrad1)" d="M0,160 C320,60 540,260 880,150 C1140,65 1300,190 1440,130 L1440,210 C1260,265 1080,145 840,215 C520,305 280,120 0,210 Z"></path>
+    </svg>
+    <!-- シルクウェーブ2 -->
+    <svg class="torne-ribbon-b absolute -left-[15%] top-[46%] w-[130%] h-[38vh] opacity-30" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="torneGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.02" />
+          <stop offset="50%" stop-color="#bae6fd" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.02" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#torneGrad2)" d="M0,190 C360,270 640,80 980,180 C1200,240 1340,120 1440,165 L1440,220 C1300,185 1160,285 940,225 C610,135 340,310 0,230 Z"></path>
+    </svg>
+
+    <!-- 背景の浮遊トランプカード（4枚） -->
+    <div class="floating-home-card absolute left-[5%] top-[10%] w-10 h-14 rounded-lg bg-amber-50/90 border border-amber-300 shadow-lg flex flex-col items-center justify-center text-stone-900 font-black text-xs" style="--r-start:-16deg; --r-end:8deg;">
+      <span>♠A</span><span class="text-base">♠</span>
+    </div>
+    <div class="floating-home-card absolute right-[6%] top-[14%] w-10 h-14 rounded-lg bg-amber-50/90 border border-amber-300 shadow-lg flex flex-col items-center justify-center text-rose-600 font-black text-xs" style="--r-start:14deg; --r-end:-10deg; animation-delay:-2.5s;">
+      <span>♥K</span><span class="text-base">♥</span>
+    </div>
+    <div class="floating-home-card absolute left-[8%] bottom-[12%] w-10 h-14 rounded-lg bg-amber-50/90 border border-amber-300 shadow-lg flex flex-col items-center justify-center text-rose-600 font-black text-xs" style="--r-start:-10deg; --r-end:12deg; animation-delay:-4.2s;">
+      <span>♦Q</span><span class="text-base">♦</span>
+    </div>
+    <div class="floating-home-card absolute right-[8%] bottom-[14%] w-10 h-14 rounded-lg bg-amber-50/90 border border-amber-300 shadow-lg flex flex-col items-center justify-center text-stone-900 font-black text-xs" style="--r-start:12deg; --r-end:-12deg; animation-delay:-6s;">
+      <span>♣J</span><span class="text-base">♣</span>
+    </div>
+
+    <!-- 背景の浮遊トランプマーク（♠ ♥ ♦ ♣） -->
+    <div class="floating-suit-item absolute left-[16%] top-[24%] text-3xl sm:text-4xl font-black text-amber-200/70 drop-shadow" style="animation-delay:-1.2s;">♠</div>
+    <div class="floating-suit-item absolute right-[15%] top-[26%] text-3xl sm:text-4xl font-black text-rose-400/75 drop-shadow" style="animation-delay:-3.1s;">♥</div>
+    <div class="floating-suit-item absolute left-[18%] bottom-[26%] text-3xl sm:text-4xl font-black text-rose-300/75 drop-shadow" style="animation-delay:-5.0s;">♦</div>
+    <div class="floating-suit-item absolute right-[17%] bottom-[24%] text-3xl sm:text-4xl font-black text-emerald-200/70 drop-shadow" style="animation-delay:-6.8s;">♣</div>
+    <div class="floating-suit-item absolute left-[48%] top-[7%] text-2xl sm:text-3xl font-black text-amber-100/55 drop-shadow" style="animation-delay:-2.0s;">♠</div>
+    <div class="floating-suit-item absolute left-[46%] bottom-[7%] text-2xl sm:text-3xl font-black text-rose-300/60 drop-shadow" style="animation-delay:-4.4s;">♥</div>
+  </div>
+
+  <!-- ==================== 1. ホーム＆設定画面 ==================== -->
+  <div id="home-screen" class="relative z-10 min-h-[100dvh] w-full flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="wood-frame rounded-3xl p-2 sm:p-3 max-w-lg w-full border-4 border-amber-900/80 shadow-2xl">
+      <div class="felt-table rounded-2xl p-4 sm:p-6 flex flex-col items-center text-center">
+
+        <!-- 上部カードゲームバッジ -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-950/80 border border-amber-400/50 text-amber-200 text-xs font-extrabold tracking-wider mb-2 shadow">
+          <span>♠ ♥ ♦ ♣ CARD GAME ♠ ♥ ♦ ♣</span>
+        </div>
+
+        <!-- 飾りカード4枚 -->
+        <div class="flex items-center justify-center gap-1.5 my-1">
+          <div class="w-9 h-12 rounded-md bg-white text-stone-900 border border-stone-300 shadow flex flex-col items-center justify-center font-black text-xs -rotate-12">
+            <span>A</span><span class="text-sm leading-none">♠</span>
+          </div>
+          <div class="w-9 h-12 rounded-md bg-white text-rose-600 border border-stone-300 shadow flex flex-col items-center justify-center font-black text-xs -rotate-4">
+            <span>K</span><span class="text-sm leading-none">♥</span>
+          </div>
+          <div class="w-9 h-12 rounded-md bg-white text-rose-600 border border-stone-300 shadow flex flex-col items-center justify-center font-black text-xs rotate-4">
+            <span>Q</span><span class="text-sm leading-none">♦</span>
+          </div>
+          <div class="w-9 h-12 rounded-md bg-white text-stone-900 border border-stone-300 shadow flex flex-col items-center justify-center font-black text-xs rotate-12">
+            <span>J</span><span class="text-sm leading-none">♣</span>
+          </div>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-black text-white drop-shadow mb-1 tracking-tight">
+          テキサスポーカー
+        </h1>
+        <p class="text-xs text-amber-200/85 font-bold mb-3">
+          2枚の手札と5枚の共通カードで最強の5枚役を作るポイント対戦！
+        </p>
+
+        <!-- ハイスコア＆サウンドバー -->
+        <div class="w-full flex items-center justify-between bg-black/35 border border-amber-400/30 rounded-xl px-3 py-1.5 mb-3 text-xs">
+          <div class="flex items-center gap-1.5 font-extrabold text-amber-300">
+            <span>🏆 最高到達ポイント:</span>
+            <span id="home-best-score" class="text-white text-sm">1,000 pt</span>
+          </div>
+          <button type="button" onclick="toggleSound()" id="home-sound-btn" class="px-2.5 py-1 rounded-lg bg-amber-900/70 border border-amber-400/40 text-amber-100 font-bold hover:bg-amber-800/80">
+            🔊 音 ON
+          </button>
+        </div>
+
+        <!-- モード切替タブ -->
+        <div class="w-full grid grid-cols-2 gap-2 mb-3">
+          <button type="button" id="tab-solo" onclick="selectGameMode('solo')" class="btn-toy py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm border-2 bg-gradient-to-b from-amber-400 to-amber-600 text-stone-950 border-amber-200 shadow-[0_3px_0_#92400e]">
+            👤 1人でプレイ
+          </button>
+          <button type="button" id="tab-pass" onclick="selectGameMode('pass')" class="btn-toy py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm border-2 bg-black/40 text-amber-200 border-amber-500/40">
+            👥 1台で交代対戦
+          </button>
+        </div>
+
+        <!-- 設定ボックス -->
+        <div class="w-full bg-black/30 border border-amber-300/30 rounded-2xl p-3.5 mb-3.5 flex flex-col gap-3 text-left shadow-inner">
+
+          <!-- 参加人数 -->
+          <div class="flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-extrabold text-amber-100">👥 参加人数</span>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-player-dec" onclick="stepPlayerCount(-1)" class="btn-toy w-8 h-8 rounded-lg bg-amber-900/80 border border-amber-400/50 text-amber-100 font-black flex items-center justify-center">◀</button>
+              <span id="setup-player-count" class="w-16 text-center font-black text-sm sm:text-base text-white">4人</span>
+              <button type="button" id="btn-player-inc" onclick="stepPlayerCount(1)" class="btn-toy w-8 h-8 rounded-lg bg-amber-900/80 border border-amber-400/50 text-amber-100 font-black flex items-center justify-center">▶</button>
+            </div>
+          </div>
+
+          <!-- ラウンド数 -->
+          <div class="flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-extrabold text-amber-100">🔄 ラウンド数</span>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-round-dec" onclick="stepTotalRounds(-1)" class="btn-toy w-8 h-8 rounded-lg bg-amber-900/80 border border-amber-400/50 text-amber-100 font-black flex items-center justify-center">◀</button>
+              <span id="setup-round-count" class="w-20 text-center font-black text-sm sm:text-base text-white">5ラウンド</span>
+              <button type="button" id="btn-round-inc" onclick="stepTotalRounds(1)" class="btn-toy w-8 h-8 rounded-lg bg-amber-900/80 border border-amber-400/50 text-amber-100 font-black flex items-center justify-center">▶</button>
+            </div>
+          </div>
+
+          <!-- 初期所持ポイント -->
+          <div class="flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-extrabold text-amber-100">🪙 初期ポイント</span>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-points-dec" onclick="stepStartPoints(-1)" class="btn-toy w-8 h-8 rounded-lg bg-amber-900/80 border border-amber-400/50 text-amber-100 font-black flex items-center justify-center">◀</button>
+              <span id="setup-start-points" class="w-20 text-center font-black text-sm sm:text-base text-amber-300">1,000 pt</span>
+              <button type="button" id="btn-points-inc" onclick="stepStartPoints(1)" class="btn-toy w-8 h-8 rounded-lg bg-amber-900/80 border border-amber-400/50 text-amber-100 font-black flex items-center justify-center">▶</button>
+            </div>
+          </div>
+
+          <!-- 1人プレイ用：CPU強さ -->
+          <div id="solo-cpu-level-row" class="flex items-center justify-between pt-2 border-t border-amber-400/20">
+            <span class="text-xs sm:text-sm font-extrabold text-amber-100">🤖 CPUの強さ</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="cpu-lv-normal" onclick="selectCpuLevel('normal')" class="btn-toy px-3 py-1 rounded-lg text-xs font-black border bg-amber-500 text-stone-950 border-amber-200">ふつう</button>
+              <button type="button" id="cpu-lv-strong" onclick="selectCpuLevel('strong')" class="btn-toy px-3 py-1 rounded-lg text-xs font-black border bg-black/40 text-amber-200 border-amber-500/40">つよい</button>
+            </div>
+          </div>
+
+          <!-- 1台交代対戦用：プレイヤー名設定 -->
+          <div id="pass-names-panel" class="hidden pt-2 border-t border-amber-400/20 flex flex-col gap-2">
+            <div class="text-xs font-extrabold text-amber-200">✏️ プレイヤー名（順番に画面を回して操作）</div>
+            <div id="pass-names-list" class="grid grid-cols-2 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- 下部アクションボタン -->
+        <div class="w-full flex flex-col sm:flex-row gap-2.5">
+          <button type="button" onclick="openRulesModal()" class="btn-toy py-3 px-4 rounded-2xl bg-emerald-950/90 hover:bg-emerald-900 text-amber-100 font-extrabold text-xs sm:text-sm border-2 border-amber-400/50 shadow-[0_3px_0_#064e3b]">
+            📖 ルール・役一覧
+          </button>
+          <button type="button" onclick="initiateGameStart()" class="btn-toy flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-600 text-stone-950 font-black text-base sm:text-lg border-2 border-amber-200 shadow-[0_4px_0_#92400e] tracking-wide">
+            ▶ ゲームスタート！
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. メインゲーム画面 ==================== -->
+  <div id="game-screen" class="hidden relative z-10 min-h-[100dvh] w-full flex flex-col justify-between p-2 sm:p-3 max-w-4xl mx-auto">
+
+    <!-- 上部ヘッダーバー -->
+    <header class="flex items-center justify-between gap-2 bg-stone-950/80 border border-amber-500/40 rounded-2xl px-3 py-2 shadow-lg">
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 font-black text-xs sm:text-sm">
+          ラウンド <span id="hud-round">1</span> / <span id="hud-max-rounds">5</span>
+        </span>
+        <span id="hud-stage-badge" class="px-2.5 py-1 rounded-lg bg-emerald-900/80 border border-emerald-400/50 text-emerald-200 font-extrabold text-xs">
+          1巡目（手札2枚）
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" onclick="openRulesModal()" class="btn-toy px-2.5 py-1.5 rounded-xl bg-amber-950/90 border border-amber-400/40 text-amber-200 font-bold text-xs">
+          📖 役一覧
+        </button>
+        <button type="button" onclick="toggleSound()" id="game-sound-btn" class="btn-toy px-2.5 py-1.5 rounded-xl bg-amber-950/90 border border-amber-400/40 text-amber-200 font-bold text-xs">
+          🔊
+        </button>
+        <button type="button" onclick="openQuitModal()" class="btn-toy px-3 py-1.5 rounded-xl bg-gradient-to-b from-rose-500 to-rose-700 border border-rose-300 text-white font-black text-xs shadow">
+          終了
+        </button>
+      </div>
+    </header>
+
+    <!-- メインフェルトテーブル -->
+    <main class="wood-frame rounded-3xl p-2 sm:p-3 my-2 border-4 border-amber-900/80 shadow-2xl flex-1 flex flex-col justify-between">
+      <div class="felt-table rounded-2xl p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2.5">
+
+        <!-- 上部アーチ：対戦相手座席エリア -->
+        <div id="opponents-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+
+        <!-- テーブル中央：合計プール・状況メッセージ・共通カード5枚 -->
+        <div class="my-auto flex flex-col items-center justify-center py-2 px-2 rounded-2xl bg-black/25 border border-amber-300/25">
+          <!-- 合計プール表示 -->
+          <div class="flex flex-wrap items-center justify-center gap-2 mb-2">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-950/90 border-2 border-amber-400 shadow-lg">
+              <span class="text-xs font-extrabold text-amber-200">🪙 合計プール</span>
+              <span id="table-pool-amount" class="text-base sm:text-xl font-black text-amber-300">0 pt</span>
+            </div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-900/85 border border-stone-500/50 text-xs font-bold text-stone-200">
+              <span>基準ライン:</span>
+              <span id="table-current-line" class="text-amber-200 font-black">50 pt</span>
+            </div>
+          </div>
+
+          <!-- 5枚の共通カード（コミュニティカード） -->
+          <div class="flex flex-col items-center">
+            <div class="text-[11px] font-extrabold text-emerald-200/80 tracking-wider mb-1">
+              ― 場の共通カード（5枚） ―
+            </div>
+            <div id="community-cards-row" class="flex items-center justify-center gap-1.5 sm:gap-2.5">
+              <!-- JSで5スロット生成 -->
+            </div>
+          </div>
+
+          <!-- テーブル中央ガイドメッセージ -->
+          <div id="table-status-banner" class="mt-2.5 px-3.5 py-1 rounded-full bg-black/45 border border-amber-300/30 text-xs sm:text-sm font-extrabold text-amber-100 text-center">
+            カードを配っています...
+          </div>
+        </div>
+
+        <!-- 下部手前：自分（または現在の操作プレイヤー）の座席 -->
+        <div id="hero-seat-box" class="rounded-2xl bg-black/35 border-2 border-amber-400/50 p-2.5 sm:p-3.5 transition-all">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span id="hero-avatar" class="text-2xl">😊</span>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span id="hero-name" class="font-black text-sm sm:text-base text-white">あなた</span>
+                  <span id="hero-dealer-badge" class="hidden px-1.5 py-0.5 rounded bg-amber-300 text-stone-950 font-black text-[10px]">親 D</span>
+                  <span id="hero-rank-badge" class="px-2 py-0.5 rounded-full bg-amber-500/30 border border-amber-300/60 text-amber-200 font-black text-[11px]">👑 1位</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs font-extrabold mt-0.5">
+                  <span class="text-amber-300">所持: <span id="hero-points" class="text-white text-sm">1,000 pt</span></span>
+                  <span class="text-emerald-300">今回投入: <span id="hero-stage-put" class="text-white">0 pt</span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 現在の成立役ナビ -->
+            <div class="flex flex-col items-end">
+              <span class="text-[10px] font-bold text-amber-200/75">現在のベスト役</span>
+              <span id="hero-hand-rank-label" class="px-2.5 py-1 rounded-lg bg-emerald-900/90 border border-emerald-400/60 text-emerald-200 font-black text-xs sm:text-sm">
+                ハイカード
+              </span>
+            </div>
+          </div>
+
+          <!-- 自分の手札2枚 ＋ アクションボタン群 -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <!-- 手札2枚 -->
+            <div id="hero-hole-cards" class="flex items-center justify-center gap-2.5">
+              <!-- JSで2枚描画 -->
+            </div>
+
+            <!-- 操作パネル -->
+            <div id="action-controls-area" class="flex-1 w-full flex flex-col gap-2">
+              <!-- 上乗せポイント調整バー -->
+              <div id="boost-adjust-bar" class="flex items-center justify-between gap-1.5 bg-stone-950/75 border border-amber-400/35 rounded-xl px-2.5 py-1.5">
+                <span class="text-[11px] font-extrabold text-amber-200 whitespace-nowrap">上乗せ額:</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" id="btn-boost-dec" onclick="adjustBoostAmount(-50)" class="btn-toy w-7 h-7 rounded-lg bg-amber-900/90 border border-amber-400/50 text-amber-100 font-black text-xs">▼</button>
+                  <span id="boost-amount-display" class="min-w-[74px] text-center font-black text-xs sm:text-sm text-amber-300">100 pt</span>
+                  <button type="button" id="btn-boost-inc" onclick="adjustBoostAmount(50)" class="btn-toy w-7 h-7 rounded-lg bg-amber-900/90 border border-amber-400/50 text-amber-100 font-black text-xs">▲</button>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="setBoostPreset('double')" class="btn-toy px-2 py-1 rounded-lg bg-stone-800 border border-amber-400/40 text-amber-200 font-extrabold text-[11px]">2倍</button>
+                  <button type="button" onclick="setBoostPreset('all')" class="btn-toy px-2 py-1 rounded-lg bg-amber-900/90 border border-amber-300 text-amber-100 font-extrabold text-[11px]">全投入</button>
+                </div>
+              </div>
+
+              <!-- メインアクションボタン -->
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" id="btn-pass" onclick="handleHumanAction('pass')" class="btn-toy py-2.5 px-2 rounded-xl bg-stone-800 border-2 border-stone-500 text-stone-200 font-black text-xs sm:text-sm shadow">
+                  パスして降りる
+                </button>
+                <button type="button" id="btn-match" onclick="handleHumanAction('match')" class="btn-toy py-2.5 px-2 rounded-xl bg-emerald-900 border-2 border-emerald-400 text-amber-50 font-black text-xs sm:text-sm shadow">
+                  様子を見る
+                </button>
+                <button type="button" id="btn-boost" onclick="handleHumanAction('boost')" class="btn-toy py-2.5 px-2 rounded-xl bg-gradient-to-b from-amber-400 to-amber-600 border-2 border-amber-200 text-stone-950 font-black text-xs sm:text-sm shadow">
+                  上乗せする
+                </button>
+              </div>
+            </div>
+
+            <!-- 観戦・進行中メッセージ（降りた後や0pt時） -->
+            <div id="spectator-banner" class="hidden flex-1 w-full py-3 px-4 rounded-xl bg-stone-950/70 border border-amber-400/30 text-center text-xs sm:text-sm font-extrabold text-amber-200">
+              👀 ラウンド進行を見守っています...
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== 3. ロード画面オーバーレイ ==================== -->
+  <div id="loading-overlay" class="hidden fixed inset-0 z-50 bg-stone-950/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+    <div class="w-16 h-24 rounded-xl bg-white border-2 border-amber-300 shadow-2xl flex flex-col items-center justify-center text-stone-900 font-black text-xl spin-card-3d mb-5">
+      <span>♠</span>
+      <span class="text-rose-600 text-lg">♥</span>
+    </div>
+    <h2 id="loading-title" class="text-xl sm:text-2xl font-black text-amber-200 mb-1.5">テーブルを準備しています...</h2>
+    <p id="loading-sub" class="text-xs sm:text-sm font-bold text-amber-100/80 mb-5">デッキをシャッフルしています</p>
+    <div class="w-64 h-3 rounded-full bg-stone-800 border border-amber-400/40 overflow-hidden">
+      <div id="loading-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-150" style="width: 0%;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. 1台交代対戦用 覗き見防止カバー ==================== -->
+  <div id="pass-cover-modal" class="hidden fixed inset-0 z-40 bg-stone-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="wood-frame rounded-3xl p-2.5 max-w-sm w-full border-4 border-amber-800">
+      <div class="felt-table rounded-2xl p-6 text-center flex flex-col items-center">
+        <div id="pass-cover-avatar" class="text-5xl mb-2">😎</div>
+        <div class="px-3 py-1 rounded-full bg-amber-950/80 border border-amber-400/50 text-amber-300 text-xs font-extrabold mb-2">
+          交代タイム（手札非表示中）
+        </div>
+        <h3 id="pass-cover-name" class="text-xl font-black text-white mb-2">プレイヤー2 の番です</h3>
+        <p class="text-xs text-amber-100/85 font-bold mb-5 leading-relaxed">
+          他のプレイヤーに手札が見えないように<br>画面を受け取ってからボタンを押してください。
+        </p>
+        <button type="button" onclick="revealPassTurn()" class="btn-toy w-full py-3.5 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-600 text-stone-950 font-black text-base border-2 border-amber-200 shadow-[0_4px_0_#92400e]">
+          🃏 手札を見て操作する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. ラウンド結果オーバーレイ ==================== -->
+  <div id="round-result-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="wood-frame rounded-3xl p-2.5 max-w-lg w-full border-4 border-amber-800 shadow-2xl my-auto">
+      <div class="felt-table rounded-2xl p-4 sm:p-6 text-center">
+        <div class="inline-block px-3 py-1 rounded-full bg-amber-950/85 border border-amber-400/50 text-amber-300 font-extrabold text-xs mb-1.5">
+          ラウンド <span id="res-round-num">1</span> 結果発表
+        </div>
+        <h2 id="res-headline" class="text-xl sm:text-2xl font-black text-white mb-1">🎉 あなたの勝利！</h2>
+        <p id="res-subline" class="text-xs sm:text-sm font-bold text-amber-200 mb-3">ワンペア で +350 pt 獲得！</p>
+
+        <!-- 全員の手札＆役一覧 -->
+        <div id="res-players-list" class="flex flex-col gap-2 mb-4 max-h-[52vh] overflow-y-auto pr-1 text-left">
+          <!-- JSで生成 -->
+        </div>
+
+        <button type="button" id="res-next-btn" onclick="proceedAfterRoundResult()" class="btn-toy w-full py-3.5 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-600 text-stone-950 font-black text-base border-2 border-amber-200 shadow-[0_4px_0_#92400e]">
+          ▶ 次のラウンドへ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. 最終結果モーダル ==================== -->
+  <div id="final-result-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="wood-frame rounded-3xl p-2.5 max-w-md w-full border-4 border-amber-800 shadow-2xl my-auto">
+      <div class="felt-table rounded-2xl p-5 sm:p-6 text-center">
+        <div class="text-4xl mb-1">🏆</div>
+        <h2 class="text-2xl font-black text-amber-300 mb-1">最終結果発表！</h2>
+        <p id="final-summary-text" class="text-xs sm:text-sm font-bold text-amber-100 mb-4">全5ラウンド終了！</p>
+
+        <div id="final-ranking-list" class="flex flex-col gap-2 mb-5 text-left">
+          <!-- JSで生成 -->
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button type="button" onclick="returnToHome()" class="btn-toy flex-1 py-3 rounded-2xl bg-stone-800 border-2 border-amber-400/50 text-amber-100 font-black text-sm">
+            🏠 ホームへ戻る
+          </button>
+          <button type="button" onclick="restartSameSettings()" class="btn-toy flex-1 py-3 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-600 border-2 border-amber-200 text-stone-950 font-black text-sm shadow-[0_3px_0_#92400e]">
+            🔄 もう1回遊ぶ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. ルール・役一覧モーダル ==================== -->
+  <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="wood-frame rounded-3xl p-2.5 max-w-lg w-full border-4 border-amber-800 shadow-2xl my-auto">
+      <div class="felt-table rounded-2xl p-4 sm:p-6 text-left max-h-[85vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg sm:text-xl font-black text-amber-300">📖 テキサスポーカーの遊び方</h2>
+          <button type="button" onclick="closeRulesModal()" class="w-8 h-8 rounded-full bg-stone-900 border border-amber-400/50 text-amber-200 font-black">✕</button>
+        </div>
+
+        <div class="space-y-3 text-xs sm:text-sm text-amber-50/95 leading-relaxed">
+          <div class="bg-black/30 border border-amber-400/25 rounded-xl p-3">
+            <h3 class="font-black text-amber-300 mb-1">🎯 基本ルール</h3>
+            <p>各プレイヤーに配られる<strong>2枚の手札</strong>と、場の中央に順番に開かれる<strong>5枚の共通カード</strong>（合計7枚）の中から、<strong>最も強い5枚の組み合わせ（役）</strong>を作った人がプールのポイントを総取りします！</p>
+          </div>
+
+          <div class="bg-black/30 border border-amber-400/25 rounded-xl p-3">
+            <h3 class="font-black text-amber-300 mb-1">🔄 1ラウンドの流れ</h3>
+            <ul class="list-disc list-inside space-y-1 text-xs">
+              <li><strong>1巡目（手札2枚）</strong>：参加ポイント（25pt / 50pt）を出してスタート。</li>
+              <li><strong>2巡目（共通3枚オープン）</strong>：場に3枚の共通カードが開かれます。</li>
+              <li><strong>3巡目（共通4枚目オープン）</strong>：4枚目の共通カードが追加されます。</li>
+              <li><strong>4巡目（共通5枚目オープン）</strong>：最後の5枚目が開かれ、手札オープンで勝敗決定！</li>
+            </ul>
+          </div>
+
+          <div class="bg-black/30 border border-amber-400/25 rounded-xl p-3">
+            <h3 class="font-black text-amber-300 mb-2">👑 役の強さ一覧（上から強い順）</h3>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between border-b border-white/10 pb-1"><span class="font-black text-amber-300">1. ロイヤルストレートフラッシュ</span><span>同じマークの 10・J・Q・K・A</span></div>
+              <div class="flex justify-between border-b border-white/10 pb-1"><span class="font-black text-amber-200">2. ストレートフラッシュ</span><span>同じマークで連番の5枚</span></div>
+              <div class="flex justify-between border-b border-white/10 pb-1"><span class="font-black text-emerald-300">3. フォーカード</span><span>同じ数字が4枚</span></div>
+              <div class="flex justify-between border-b border-white/10 pb-1"><span class="font-black text-emerald-200">4. フルハウス</span><span>同じ数字3枚 ＋ 同じ数字2枚</span></div>
+              <div class="flex justify-between border-b border-white/10 pb-1"><span class="font-black text-sky-300">5. フラッシュ</span><span>5枚すべて同じマーク</span></div>
+              <div class="flex justify-between border-b border-white/10 pb-1"><span class="font-black text-sky-200">6. ストレート</span><span>マーク不問で連番の5枚</span></div>
+              <div class="flex justify-between border-b border-white/10 pb-1"><span class="font-black text-white">7. スリーカード</span><span>同じ数字が3枚</span></div>
+              <div class="flex justify-between border-b border-white/10 pb-1"><span class="font-black text-white">8. ツーペア</span><span>同じ数字のペアが2組</span></div>
+              <div class="flex justify-between border-b border-white/10 pb-1"><span class="font-black text-white">9. ワンペア</span><span>同じ数字のペアが1組</span></div>
+              <div class="flex justify-between"><span class="font-bold text-stone-300">10. ハイカード</span><span>役なし（一番強い数字で勝負）</span></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" onclick="closeRulesModal()" class="btn-toy w-full mt-4 py-3 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-600 text-stone-950 font-black text-sm border-2 border-amber-200">
+          わかった！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 8. 終了確認モーダル ==================== -->
+  <div id="quit-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="wood-frame rounded-3xl p-2.5 max-w-sm w-full border-4 border-amber-800 shadow-2xl">
+      <div class="felt-table rounded-2xl p-5 text-center">
+        <h3 class="text-lg font-black text-amber-200 mb-2">ゲームを終了しますか？</h3>
+        <p class="text-xs text-amber-100/85 font-bold mb-4">
+          途中までのポイントで最終結果を集計するか、ホーム画面へ戻ることができます。
+        </p>
+        <div class="flex flex-col gap-2">
+          <button type="button" onclick="finishGameEarly()" class="btn-toy w-full py-2.5 rounded-xl bg-gradient-to-b from-amber-400 to-amber-600 text-stone-950 font-black text-sm border-2 border-amber-200">
+            🏆 ここで集計して結果を見る
+          </button>
+          <button type="button" onclick="returnToHome()" class="btn-toy w-full py-2.5 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-black text-sm border border-rose-300">
+            🏠 ホームへ戻る
+          </button>
+          <button type="button" onclick="closeQuitModal()" class="btn-toy w-full py-2.5 rounded-xl bg-stone-800 text-amber-100 font-bold text-sm border border-amber-400/40">
+            ゲームを続ける
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== Web Audio API 効果音 ====================
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playTone(freq, type, duration, vol = 0.14, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+      click() {
+        this.playTone(580, 'triangle', 0.07, 0.12);
+      },
+      cardDeal() {
+        this.playTone(320, 'sine', 0.08, 0.12);
+        this.playTone(640, 'triangle', 0.06, 0.08, 0.02);
+      },
+      medal() {
+        this.playTone(880, 'sine', 0.11, 0.13);
+        this.playTone(1174, 'sine', 0.14, 0.11, 0.05);
+      },
+      boost() {
+        this.playTone(523, 'triangle', 0.12, 0.15);
+        this.playTone(659, 'triangle', 0.12, 0.15, 0.07);
+        this.playTone(784, 'triangle', 0.18, 0.16, 0.14);
+      },
+      passOut() {
+        this.playTone(260, 'sine', 0.16, 0.12);
+        this.playTone(195, 'sine', 0.2, 0.1, 0.08);
+      },
+      win() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => this.playTone(n, 'triangle', 0.26, 0.16, i * 0.09));
+      }
+    };
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      if (SoundFX.enabled) SoundFX.click();
+      const homeBtn = document.getElementById('home-sound-btn');
+      const gameBtn = document.getElementById('game-sound-btn');
+      if (homeBtn) homeBtn.textContent = SoundFX.enabled ? '🔊 音 ON' : '🔇 音 OFF';
+      if (gameBtn) gameBtn.textContent = SoundFX.enabled ? '🔊' : '🔇';
+    }
+
+    // ==================== 設定ステート ====================
+    const START_POINT_OPTIONS = [1000, 2000, 3000];
+    const CPU_PROFILES = [
+      { name: 'CPU 1', avatar: '🦊', style: 'bold' },
+      { name: 'CPU 2', avatar: '🐼', style: 'calm' },
+      { name: 'CPU 3', avatar: '🐶', style: 'balanced' },
+      { name: 'CPU 4', avatar: '🐱', style: 'bold' }
+    ];
+    const PASS_AVATARS = ['😊', '😎', '🥳', '🤠', '🤩'];
+
+    const config = {
+      mode: 'solo', // 'solo' | 'pass'
+      playerCount: 4,
+      totalRounds: 5,
+      startPointsIdx: 0,
+      cpuLevel: 'normal', // 'normal' | 'strong'
+      passNames: ['プレイヤー1', 'プレイヤー2', 'プレイヤー3', 'プレイヤー4', 'プレイヤー5']
+    };
+
+    let bestRecordPoints = Number(localStorage.getItem('texas_poker_best_pt') || 1000);
+
+    function updateBestScoreUI() {
+      document.getElementById('home-best-score').textContent = `${bestRecordPoints.toLocaleString()} pt`;
+    }
+
+    function selectGameMode(mode) {
+      SoundFX.click();
+      config.mode = mode;
+      const tabSolo = document.getElementById('tab-solo');
+      const tabPass = document.getElementById('tab-pass');
+      const soloRow = document.getElementById('solo-cpu-level-row');
+      const passPanel = document.getElementById('pass-names-panel');
+
+      if (mode === 'solo') {
+        tabSolo.className = 'btn-toy py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm border-2 bg-gradient-to-b from-amber-400 to-amber-600 text-stone-950 border-amber-200 shadow-[0_3px_0_#92400e]';
+        tabPass.className = 'btn-toy py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm border-2 bg-black/40 text-amber-200 border-amber-500/40';
+        soloRow.classList.remove('hidden');
+        passPanel.classList.add('hidden');
+      } else {
+        tabPass.className = 'btn-toy py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm border-2 bg-gradient-to-b from-amber-400 to-amber-600 text-stone-950 border-amber-200 shadow-[0_3px_0_#92400e]';
+        tabSolo.className = 'btn-toy py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm border-2 bg-black/40 text-amber-200 border-amber-500/40';
+        soloRow.classList.add('hidden');
+        passPanel.classList.remove('hidden');
+        renderPassNameInputs();
+      }
+    }
+
+    function setArrowLimitState(btn, isLimit, activeClass) {
+      if (!btn) return;
+      btn.disabled = isLimit;
+      btn.className = isLimit
+        ? `${activeClass} !bg-stone-950/90 !border-stone-700/60 !text-stone-500 brightness-75`
+        : activeClass;
+    }
+
+    function updateSetupArrowHighlights() {
+      const baseSetupArrow = 'btn-toy w-8 h-8 rounded-lg bg-amber-900/80 border border-amber-400/50 text-amber-100 font-black flex items-center justify-center';
+      setArrowLimitState(document.getElementById('btn-player-dec'), config.playerCount <= 2, baseSetupArrow);
+      setArrowLimitState(document.getElementById('btn-player-inc'), config.playerCount >= 5, baseSetupArrow);
+      setArrowLimitState(document.getElementById('btn-round-dec'), config.totalRounds <= 1, baseSetupArrow);
+      setArrowLimitState(document.getElementById('btn-round-inc'), config.totalRounds >= 10, baseSetupArrow);
+      setArrowLimitState(document.getElementById('btn-points-dec'), config.startPointsIdx <= 0, baseSetupArrow);
+      setArrowLimitState(document.getElementById('btn-points-inc'), config.startPointsIdx >= START_POINT_OPTIONS.length - 1, baseSetupArrow);
+    }
+
+    function stepPlayerCount(delta) {
+      SoundFX.click();
+      config.playerCount = Math.min(5, Math.max(2, config.playerCount + delta));
+      document.getElementById('setup-player-count').textContent = `${config.playerCount}人`;
+      updateSetupArrowHighlights();
+      if (config.mode === 'pass') renderPassNameInputs();
+    }
+
+    function stepTotalRounds(delta) {
+      SoundFX.click();
+      config.totalRounds = Math.min(10, Math.max(1, config.totalRounds + delta));
+      document.getElementById('setup-round-count').textContent = `${config.totalRounds}ラウンド`;
+      updateSetupArrowHighlights();
+    }
+
+    function stepStartPoints(delta) {
+      SoundFX.click();
+      config.startPointsIdx = Math.min(START_POINT_OPTIONS.length - 1, Math.max(0, config.startPointsIdx + delta));
+      const pt = START_POINT_OPTIONS[config.startPointsIdx];
+      document.getElementById('setup-start-points').textContent = `${pt.toLocaleString()} pt`;
+      updateSetupArrowHighlights();
+    }
+
+    function selectCpuLevel(lv) {
+      SoundFX.click();
+      config.cpuLevel = lv;
+      const btnN = document.getElementById('cpu-lv-normal');
+      const btnS = document.getElementById('cpu-lv-strong');
+      if (lv === 'normal') {
+        btnN.className = 'btn-toy px-3 py-1 rounded-lg text-xs font-black border bg-amber-500 text-stone-950 border-amber-200';
+        btnS.className = 'btn-toy px-3 py-1 rounded-lg text-xs font-black border bg-black/40 text-amber-200 border-amber-500/40';
+      } else {
+        btnS.className = 'btn-toy px-3 py-1 rounded-lg text-xs font-black border bg-amber-500 text-stone-950 border-amber-200';
+        btnN.className = 'btn-toy px-3 py-1 rounded-lg text-xs font-black border bg-black/40 text-amber-200 border-amber-500/40';
+      }
+    }
+
+    function renderPassNameInputs() {
+      const box = document.getElementById('pass-names-list');
+      box.innerHTML = '';
+      for (let i = 0; i < config.playerCount; i++) {
+        const div = document.createElement('div');
+        div.className = 'flex items-center gap-1.5 bg-black/40 border border-amber-400/30 rounded-xl px-2 py-1.5';
+        div.innerHTML = `
+          <span class="text-base">${PASS_AVATARS[i]}</span>
+          <input type="text" maxlength="10" value="${config.passNames[i]}"
+            oninput="config.passNames[${i}] = this.value.trim() || 'プレイヤー${i + 1}'"
+            class="w-full bg-transparent text-white font-bold text-xs focus:outline-none"
+            placeholder="プレイヤー${i + 1}" />
+        `;
+        box.appendChild(div);
+      }
+    }
+
+    // ==================== モーダル制御 ====================
+    function openRulesModal() {
+      SoundFX.click();
+      document.getElementById('rules-modal').classList.remove('hidden');
+    }
+    function closeRulesModal() {
+      SoundFX.click();
+      document.getElementById('rules-modal').classList.add('hidden');
+    }
+    function openQuitModal() {
+      SoundFX.click();
+      document.getElementById('quit-modal').classList.remove('hidden');
+    }
+    function closeQuitModal() {
+      SoundFX.click();
+      document.getElementById('quit-modal').classList.add('hidden');
+    }
+
+    // ==================== ロード画面演出 ====================
+    function showLoadingScreen(title, sub, callback) {
+      const overlay = document.getElementById('loading-overlay');
+      const bar = document.getElementById('loading-bar');
+      document.getElementById('loading-title').textContent = title;
+      document.getElementById('loading-sub').textContent = sub;
+      bar.style.width = '0%';
+      overlay.classList.remove('hidden');
+
+      let progress = 0;
+      const timer = setInterval(() => {
+        progress += 20;
+        bar.style.width = `${Math.min(100, progress)}%`;
+        if (progress >= 100) {
+          clearInterval(timer);
+          setTimeout(() => {
+            overlay.classList.add('hidden');
+            if (callback) callback();
+          }, 160);
+        }
+      }, 95);
+    }
+
+    // ==================== トランプ生成・描画 ====================
+    const SUITS = ['♠', '♥', '♦', '♣'];
+    const SUIT_POWER = { '♠': 4, '♥': 3, '♦': 2, '♣': 1 };
+    const RANK_LABELS = {
+      2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7', 8: '8', 9: '9', 10: '10',
+      11: 'J', 12: 'Q', 13: 'K', 14: 'A'
+    };
+
+    // カードを強い順（A→K→Q→J→10…→2、同数字は♠→♥→♦→♣）に比較
+    function compareCardsStrongDesc(a, b) {
+      if (b.rank !== a.rank) return b.rank - a.rank;
+      return (SUIT_POWER[b.suit] || 0) - (SUIT_POWER[a.suit] || 0);
+    }
+
+    // 52枚のシャッフル済みデッキ生成
+    function createShuffledDeck() {
+      const deck = [];
+      for (const suit of SUITS) {
+        for (let rank = 2; rank <= 14; rank++) {
+          deck.push({ suit, rank, id: `${suit}${rank}` });
+        }
+      }
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    // 表向きトランプカードHTML生成
+    function renderPlayingCardHTML(card, size = 'md', isWinner = false, animate = true) {
+      const isRed = card.suit === '♥' || card.suit === '♦';
+      const colorClass = isRed ? 'text-rose-600' : 'text-stone-900';
+      const label = RANK_LABELS[card.rank];
+
+      let dimClass = 'w-12 h-16 sm:w-14 sm:h-20 text-xs sm:text-sm';
+      let cornerText = 'text-[11px] sm:text-xs leading-none';
+      let centerSuit = 'text-lg sm:text-2xl leading-none';
+
+      if (size === 'sm') {
+        dimClass = 'w-9 h-12 sm:w-10 sm:h-14 text-[10px]';
+        cornerText = 'text-[9px] leading-none';
+        centerSuit = 'text-sm sm:text-base leading-none';
+      } else if (size === 'lg') {
+        dimClass = 'w-14 h-20 sm:w-16 sm:h-24 text-sm sm:text-base';
+        cornerText = 'text-xs sm:text-sm leading-none';
+        centerSuit = 'text-2xl sm:text-3xl leading-none';
+      }
+
+      const glowClass = isWinner ? 'card-winner-glow' : '';
+      const animClass = animate ? 'card-reveal' : '';
+
+      return `
+        <div class="playing-card ${dimClass} ${colorClass} ${glowClass} ${animClass} flex flex-col justify-between p-1 sm:p-1.5 select-none">
+          <div class="flex flex-col items-start font-black ${cornerText}">
+            <span>${label}</span>
+            <span>${card.suit}</span>
+          </div>
+          <div class="self-center font-black ${centerSuit}">${card.suit}</div>
+          <div class="flex flex-col items-end font-black ${cornerText} rotate-180">
+            <span>${label}</span>
+            <span>${card.suit}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // 裏向きトランプカードHTML生成
+    function renderCardBackHTML(size = 'md') {
+      let dimClass = 'w-12 h-16 sm:w-14 sm:h-20';
+      if (size === 'sm') {
+        dimClass = 'w-8 h-11 sm:w-9 sm:h-12';
+      } else if (size === 'lg') {
+        dimClass = 'w-14 h-20 sm:w-16 sm:h-24';
+      }
+      return `<div class="card-back ${dimClass} flex items-center justify-center"></div>`;
+    }
+
+    // ==================== 役判定エンジン（5枚〜7枚から最強5枚を判定） ====================
+    function evaluateFiveCards(five) {
+      const sorted = [...five].sort((a, b) => b.rank - a.rank);
+      const ranks = sorted.map(c => c.rank);
+      const suits = sorted.map(c => c.suit);
+
+      const isFlush = suits.every(s => s === suits[0]);
+
+      // ストレート判定（A-5のホイールストレートにも対応）
+      let isStraight = false;
+      let straightHigh = 0;
+      const uniqueRanks = [...new Set(ranks)];
+      if (uniqueRanks.length === 5) {
+        if (uniqueRanks[0] - uniqueRanks[4] === 4) {
+          isStraight = true;
+          straightHigh = uniqueRanks[0];
+        } else if (
+          uniqueRanks[0] === 14 &&
+          uniqueRanks[1] === 5 &&
+          uniqueRanks[2] === 4 &&
+          uniqueRanks[3] === 3 &&
+          uniqueRanks[4] === 2
+        ) {
+          isStraight = true;
+          straightHigh = 5;
+        }
+      }
+
+      // 数字ごとの枚数カウント
+      const countMap = {};
+      for (const r of ranks) {
+        countMap[r] = (countMap[r] || 0) + 1;
+      }
+      const groups = Object.entries(countMap)
+        .map(([r, cnt]) => ({ rank: Number(r), count: cnt }))
+        .sort((a, b) => (b.count !== a.count ? b.count - a.count : b.rank - a.rank));
+
+      if (isFlush && isStraight) {
+        if (straightHigh === 14) {
+          return { category: 10, name: 'ロイヤルストレートフラッシュ', scoreVector: [10, 14], bestFive: sorted };
+        }
+        return { category: 9, name: 'ストレートフラッシュ', scoreVector: [9, straightHigh], bestFive: sorted };
+      }
+
+      if (groups[0].count === 4) {
+        return {
+          category: 8,
+          name: 'フォーカード',
+          scoreVector: [8, groups[0].rank, groups[1].rank],
+          bestFive: sorted
+        };
+      }
+
+      if (groups[0].count === 3 && groups[1].count === 2) {
+        return {
+          category: 7,
+          name: 'フルハウス',
+          scoreVector: [7, groups[0].rank, groups[1].rank],
+          bestFive: sorted
+        };
+      }
+
+      if (isFlush) {
+        return {
+          category: 6,
+          name: 'フラッシュ',
+          scoreVector: [6, ...ranks],
+          bestFive: sorted
+        };
+      }
+
+      if (isStraight) {
+        return {
+          category: 5,
+          name: 'ストレート',
+          scoreVector: [5, straightHigh],
+          bestFive: sorted
+        };
+      }
+
+      if (groups[0].count === 3) {
+        const kickers = groups.slice(1).map(g => g.rank);
+        return {
+          category: 4,
+          name: 'スリーカード',
+          scoreVector: [4, groups[0].rank, ...kickers],
+          bestFive: sorted
+        };
+      }
+
+      if (groups[0].count === 2 && groups[1].count === 2) {
+        const highPair = Math.max(groups[0].rank, groups[1].rank);
+        const lowPair = Math.min(groups[0].rank, groups[1].rank);
+        const kicker = groups[2].rank;
+        return {
+          category: 3,
+          name: 'ツーペア',
+          scoreVector: [3, highPair, lowPair, kicker],
+          bestFive: sorted
+        };
+      }
+
+      if (groups[0].count === 2) {
+        const kickers = groups.slice(1).map(g => g.rank);
+        return {
+          category: 2,
+          name: 'ワンペア',
+          scoreVector: [2, groups[0].rank, ...kickers],
+          bestFive: sorted
+        };
+      }
+
+      return {
+        category: 1,
+        name: 'ハイカード',
+        scoreVector: [1, ...ranks],
+        bestFive: sorted
+      };
+    }
+
+    function compareScoreVectors(v1, v2) {
+      const len = Math.max(v1.length, v2.length);
+      for (let i = 0; i < len; i++) {
+        const a = v1[i] || 0;
+        const b = v2[i] || 0;
+        if (a !== b) return a - b;
+      }
+      return 0;
+    }
+
+    function evaluateBestHand(cards) {
+      if (!cards || cards.length === 0) {
+        return { category: 1, name: 'ハイカード', scoreVector: [1], bestFive: [] };
+      }
+      if (cards.length < 5) {
+        const sorted = [...cards].sort((a, b) => b.rank - a.rank);
+        const countMap = {};
+        for (const c of sorted) countMap[c.rank] = (countMap[c.rank] || 0) + 1;
+        const pairs = Object.entries(countMap)
+          .filter(([, cnt]) => cnt >= 2)
+          .map(([r]) => Number(r))
+          .sort((a, b) => b - a);
+        if (pairs.length >= 1) {
+          return {
+            category: 2,
+            name: 'ワンペア',
+            scoreVector: [2, pairs[0], ...sorted.map(c => c.rank)],
+            bestFive: sorted
+          };
+        }
+        return {
+          category: 1,
+          name: 'ハイカード',
+          scoreVector: [1, ...sorted.map(c => c.rank)],
+          bestFive: sorted
+        };
+      }
+
+      let best = null;
+      const n = cards.length;
+      for (let i = 0; i < n - 4; i++) {
+        for (let j = i + 1; j < n - 3; j++) {
+          for (let k = j + 1; k < n - 2; k++) {
+            for (let l = k + 1; l < n - 1; l++) {
+              for (let m = l + 1; m < n; m++) {
+                const candidate = evaluateFiveCards([cards[i], cards[j], cards[k], cards[l], cards[m]]);
+                if (!best || compareScoreVectors(candidate.scoreVector, best.scoreVector) > 0) {
+                  best = candidate;
+                }
+              }
+            }
+          }
+        }
+      }
+      return best;
+    }
+
+    // ==================== ゲーム状態＆進行ロジック ====================
+    const STAGE_NAMES = [
+      '1巡目（手札2枚）',
+      '2巡目（共通3枚オープン）',
+      '3巡目（共通4枚目オープン）',
+      '4巡目（共通5枚目オープン）'
+    ];
+
+    let game = null;
+
+    function clearGameTimer() {
+      if (game && game.timerId) {
+        clearTimeout(game.timerId);
+        game.timerId = null;
+      }
+    }
+
+    function initiateGameStart() {
+      SoundFX.click();
+      const startPt = START_POINT_OPTIONS[config.startPointsIdx];
+      const players = [];
+
+      if (config.mode === 'solo') {
+        players.push({
+          id: 0,
+          name: 'あなた',
+          avatar: '😊',
+          isHuman: true,
+          style: 'human',
+          points: startPt,
+          stagePut: 0,
+          roundPut: 0,
+          holeCards: [],
+          passedOut: false,
+          allIn: false,
+          actedThisStage: false,
+          lastActionText: ''
+        });
+        for (let i = 0; i < config.playerCount - 1; i++) {
+          const prof = CPU_PROFILES[i];
+          players.push({
+            id: i + 1,
+            name: prof.name,
+            avatar: prof.avatar,
+            isHuman: false,
+            style: prof.style,
+            points: startPt,
+            stagePut: 0,
+            roundPut: 0,
+            holeCards: [],
+            passedOut: false,
+            allIn: false,
+            actedThisStage: false,
+            lastActionText: ''
+          });
+        }
+      } else {
+        for (let i = 0; i < config.playerCount; i++) {
+          players.push({
+            id: i,
+            name: config.passNames[i] || `プレイヤー${i + 1}`,
+            avatar: PASS_AVATARS[i],
+            isHuman: true,
+            style: 'human',
+            points: startPt,
+            stagePut: 0,
+            roundPut: 0,
+            holeCards: [],
+            passedOut: false,
+            allIn: false,
+            actedThisStage: false,
+            lastActionText: ''
+          });
+        }
+      }
+
+      game = {
+        round: 1,
+        maxRounds: config.totalRounds,
+        players,
+        dealerIdx: 0,
+        deck: [],
+        communityCards: [],
+        revealedCommunityCount: 0,
+        stage: 0,
+        pool: 0,
+        currentLine: 0,
+        currentTurnIdx: 0,
+        viewingHeroIdx: 0,
+        passPrivacyHidden: false,
+        boostAmount: 100,
+        awaitingHuman: false,
+        roundFinished: false,
+        statusMessage: 'テーブルを準備しています...',
+        winnerIds: [],
+        timerId: null
+      };
+
+      document.getElementById('home-screen').classList.add('hidden');
+      document.getElementById('final-result-modal').classList.add('hidden');
+      document.getElementById('round-result-modal').classList.add('hidden');
+
+      showLoadingScreen('テーブルを準備しています...', 'デッキをシャッフルしています', () => {
+        document.getElementById('game-screen').classList.remove('hidden');
+        startRound(1);
+      });
+    }
+
+    function putPointsIntoPool(player, amount) {
+      const actual = Math.min(player.points, Math.max(0, amount));
+      player.points -= actual;
+      player.stagePut += actual;
+      player.roundPut += actual;
+      game.pool += actual;
+      if (player.points === 0) {
+        player.allIn = true;
+      }
+      return actual;
+    }
+
+    function startRound(roundNum) {
+      clearGameTimer();
+      game.round = roundNum;
+      game.deck = createShuffledDeck();
+      game.communityCards = [
+        game.deck.pop(),
+        game.deck.pop(),
+        game.deck.pop(),
+        game.deck.pop(),
+        game.deck.pop()
+      ];
+      game.revealedCommunityCount = 0;
+      game.stage = 0;
+      game.pool = 0;
+      game.currentLine = 0;
+      game.awaitingHuman = false;
+      game.roundFinished = false;
+      game.winnerIds = [];
+      game.boostAmount = 100;
+
+      // 各プレイヤーのラウンド状態初期化＆手札2枚配布（強い順に自動整列）
+      game.players.forEach(p => {
+        p.stagePut = 0;
+        p.roundPut = 0;
+        p.holeCards = [];
+        p.allIn = false;
+        p.actedThisStage = false;
+        if (p.points <= 0) {
+          p.passedOut = true;
+          p.lastActionText = 'ポイント0（観戦）';
+        } else {
+          p.passedOut = false;
+          p.lastActionText = '';
+          p.holeCards = [game.deck.pop(), game.deck.pop()].sort(compareCardsStrongDesc);
+        }
+      });
+
+      const activePlayers = game.players.filter(p => !p.passedOut);
+      if (activePlayers.length <= 1) {
+        showFinalResults(false);
+        return;
+      }
+
+      // 親ボタンを現役プレイヤーへ合わせる
+      while (game.players[game.dealerIdx].passedOut) {
+        game.dealerIdx = (game.dealerIdx + 1) % game.players.length;
+      }
+
+      const nextActiveIdx = (fromIdx) => {
+        let idx = (fromIdx + 1) % game.players.length;
+        while (game.players[idx].passedOut) {
+          idx = (idx + 1) % game.players.length;
+        }
+        return idx;
+      };
+
+      // 初回参加ポイント（25pt / 50pt）の投入
+      let smallIdx, bigIdx, firstTurnIdx;
+      if (activePlayers.length === 2) {
+        smallIdx = game.dealerIdx;
+        bigIdx = nextActiveIdx(smallIdx);
+        firstTurnIdx = smallIdx;
+      } else {
+        smallIdx = nextActiveIdx(game.dealerIdx);
+        bigIdx = nextActiveIdx(smallIdx);
+        firstTurnIdx = nextActiveIdx(bigIdx);
+      }
+
+      const spSmall = putPointsIntoPool(game.players[smallIdx], 25);
+      game.players[smallIdx].lastActionText = `初回参加 ${spSmall}pt`;
+
+      const spBig = putPointsIntoPool(game.players[bigIdx], 50);
+      game.players[bigIdx].lastActionText = `初回基準 ${spBig}pt`;
+
+      game.currentLine = Math.max(game.players[smallIdx].stagePut, game.players[bigIdx].stagePut);
+      game.currentTurnIdx = firstTurnIdx;
+
+      if (config.mode === 'solo') {
+        game.viewingHeroIdx = 0;
+        game.passPrivacyHidden = false;
+      } else {
+        game.viewingHeroIdx = firstTurnIdx;
+        game.passPrivacyHidden = true;
+      }
+
+      SoundFX.cardDeal();
+      game.statusMessage = `ラウンド ${roundNum} 開始！手札が2枚ずつ配られました`;
+      renderGameUI();
+
+      game.timerId = setTimeout(() => {
+        processNextTurn();
+      }, 520);
+    }
+
+    function getNextActivePlayerIdx(fromIdx) {
+      const total = game.players.length;
+      for (let step = 1; step <= total; step++) {
+        const idx = (fromIdx + step) % total;
+        const p = game.players[idx];
+        if (!p.passedOut && !p.allIn && p.points > 0) {
+          return idx;
+        }
+      }
+      return -1;
+    }
+
+    function isStageSettled() {
+      const remaining = game.players.filter(p => !p.passedOut);
+      if (remaining.length <= 1) return true;
+      const canAct = remaining.filter(p => !p.allIn && p.points > 0);
+      if (canAct.length === 0) return true;
+      return canAct.every(p => p.actedThisStage && p.stagePut >= game.currentLine);
+    }
+
+    function processNextTurn() {
+      clearGameTimer();
+      if (!game || game.roundFinished) return;
+
+      const remaining = game.players.filter(p => !p.passedOut);
+      if (remaining.length <= 1) {
+        resolveRoundShowdown(remaining[0] || null);
+        return;
+      }
+
+      if (isStageSettled()) {
+        advanceStage();
+        return;
+      }
+
+      let actor = game.players[game.currentTurnIdx];
+      if (!actor || actor.passedOut || actor.allIn || actor.points <= 0) {
+        const nextIdx = getNextActivePlayerIdx(game.currentTurnIdx);
+        if (nextIdx === -1) {
+          advanceStage();
+          return;
+        }
+        game.currentTurnIdx = nextIdx;
+        actor = game.players[nextIdx];
+      }
+
+      if (actor.isHuman) {
+        game.awaitingHuman = true;
+        const neededToMatch = Math.max(0, game.currentLine - actor.stagePut);
+        const maxBoost = Math.max(50, actor.points - neededToMatch);
+        game.boostAmount = Math.min(Math.max(50, game.boostAmount), maxBoost);
+
+        if (config.mode === 'pass' && (game.passPrivacyHidden || game.viewingHeroIdx !== actor.id)) {
+          game.viewingHeroIdx = actor.id;
+          game.passPrivacyHidden = true;
+          game.statusMessage = `${actor.name} の順番です（画面を交代してください）`;
+          renderGameUI();
+          showPassCoverModal(actor);
+        } else {
+          game.viewingHeroIdx = actor.id;
+          game.passPrivacyHidden = false;
+          game.statusMessage = `${actor.name} の番です！アクションを選んでください`;
+          renderGameUI();
+        }
+      } else {
+        game.awaitingHuman = false;
+        game.statusMessage = `${actor.name} が考えています...`;
+        renderGameUI();
+        game.timerId = setTimeout(() => {
+          runCpuTurn(actor);
+        }, 720);
+      }
+    }
+
+    function showPassCoverModal(player) {
+      document.getElementById('pass-cover-avatar').textContent = player.avatar;
+      document.getElementById('pass-cover-name').textContent = `${player.name} の番です`;
+      document.getElementById('pass-cover-modal').classList.remove('hidden');
+    }
+
+    function revealPassTurn() {
+      SoundFX.click();
+      document.getElementById('pass-cover-modal').classList.add('hidden');
+      if (!game) return;
+      game.passPrivacyHidden = false;
+      const actor = game.players[game.currentTurnIdx];
+      if (actor) {
+        game.viewingHeroIdx = actor.id;
+        game.statusMessage = `${actor.name} の番です！アクションを選んでください`;
+      }
+      renderGameUI();
+    }
+
+    function getHeroBoostBounds(hero) {
+      const neededToMatch = Math.max(0, game.currentLine - hero.stagePut);
+      const maxBoost = Math.max(50, hero.points - neededToMatch);
+      return { minBoost: 50, maxBoost, neededToMatch };
+    }
+
+    function adjustBoostAmount(delta) {
+      if (!game || !game.awaitingHuman) return;
+      const hero = game.players[game.currentTurnIdx];
+      if (!hero) return;
+      SoundFX.click();
+      const { minBoost, maxBoost } = getHeroBoostBounds(hero);
+      game.boostAmount = Math.min(maxBoost, Math.max(minBoost, game.boostAmount + delta));
+      renderGameUI();
+    }
+
+    function setBoostPreset(preset) {
+      if (!game || !game.awaitingHuman) return;
+      const hero = game.players[game.currentTurnIdx];
+      if (!hero) return;
+      SoundFX.click();
+      const { minBoost, maxBoost } = getHeroBoostBounds(hero);
+      if (preset === 'double') {
+        const target = Math.max(100, game.currentLine || 100);
+        game.boostAmount = Math.min(maxBoost, Math.max(minBoost, target));
+      } else if (preset === 'all') {
+        game.boostAmount = maxBoost;
+      }
+      renderGameUI();
+    }
+
+    function handleHumanAction(actionType) {
+      if (!game || !game.awaitingHuman || game.roundFinished) return;
+      const actor = game.players[game.currentTurnIdx];
+      if (!actor || !actor.isHuman) return;
+
+      game.awaitingHuman = false;
+      const needed = Math.max(0, game.currentLine - actor.stagePut);
+
+      if (actionType === 'pass') {
+        SoundFX.passOut();
+        actor.passedOut = true;
+        actor.actedThisStage = true;
+        actor.lastActionText = 'パスして降りた';
+        game.statusMessage = `${actor.name} はパスして降りました`;
+      } else if (actionType === 'match') {
+        if (needed <= 0) {
+          SoundFX.click();
+          actor.actedThisStage = true;
+          actor.lastActionText = '様子を見る';
+          game.statusMessage = `${actor.name} は様子を見ました`;
+        } else {
+          SoundFX.medal();
+          const paid = putPointsIntoPool(actor, needed);
+          actor.actedThisStage = true;
+          actor.lastActionText = actor.allIn ? `全投入 ${paid}pt` : `同額合わせる (${paid}pt)`;
+          game.statusMessage = `${actor.name} が ${paid}pt 合わせて参加継続！`;
+        }
+      } else if (actionType === 'boost') {
+        const totalAdd = needed + game.boostAmount;
+        const paid = putPointsIntoPool(actor, totalAdd);
+        if (actor.stagePut > game.currentLine) {
+          game.currentLine = actor.stagePut;
+          game.players.forEach(p => {
+            if (!p.passedOut && !p.allIn && p.id !== actor.id) {
+              p.actedThisStage = false;
+            }
+          });
+        }
+        actor.actedThisStage = true;
+        SoundFX.boost();
+        actor.lastActionText = actor.allIn ? `全投入 ${paid}pt！` : `上乗せ +${game.boostAmount}pt`;
+        game.statusMessage = `${actor.name} が基準ラインを ${game.currentLine}pt に引き上げました！`;
+      }
+
+      if (config.mode === 'pass') {
+        const nextIdx = getNextActivePlayerIdx(actor.id);
+        if (nextIdx !== -1 && nextIdx !== actor.id) {
+          game.passPrivacyHidden = true;
+        }
+      }
+
+      game.currentTurnIdx = (actor.id + 1) % game.players.length;
+      renderGameUI();
+
+      game.timerId = setTimeout(() => {
+        processNextTurn();
+      }, 520);
+    }
+
+    function runCpuTurn(cpu) {
+      if (!game || game.roundFinished) return;
+      const needed = Math.max(0, game.currentLine - cpu.stagePut);
+      const visibleCards = [...cpu.holeCards, ...game.communityCards.slice(0, game.revealedCommunityCount)];
+      const evalRes = evaluateBestHand(visibleCards);
+
+      // 強さスコア算出（0.0〜1.0目安）
+      let strength = (evalRes.category - 1) * 0.22;
+      const sortedHole = [...cpu.holeCards].sort((a, b) => b.rank - a.rank);
+      if (sortedHole.length === 2) {
+        if (sortedHole[0].rank === sortedHole[1].rank) strength += 0.24;
+        if (sortedHole[0].rank >= 13) strength += 0.1;
+        if (sortedHole[0].suit === sortedHole[1].suit) strength += 0.05;
+      }
+      if (cpu.style === 'bold') strength += 0.07;
+      if (cpu.style === 'calm') strength -= 0.05;
+      if (config.cpuLevel === 'strong') {
+        strength += (Math.random() - 0.45) * 0.12;
+      } else {
+        strength += (Math.random() - 0.5) * 0.28;
+      }
+
+      const costRatio = needed / Math.max(50, cpu.points);
+
+      if (needed > 0 && strength < 0.16 && costRatio > 0.22 && Math.random() < 0.72) {
+        SoundFX.passOut();
+        cpu.passedOut = true;
+        cpu.actedThisStage = true;
+        cpu.lastActionText = 'パスして降りた';
+        game.statusMessage = `${cpu.name} はパスして降りました`;
+      } else if (strength >= 0.42 && cpu.points > needed + 50 && Math.random() < 0.58) {
+        const stepUnit = strength >= 0.7 ? 150 : 100;
+        const boostVal = Math.min(cpu.points - needed, stepUnit);
+        const paid = putPointsIntoPool(cpu, needed + boostVal);
+        if (cpu.stagePut > game.currentLine) {
+          game.currentLine = cpu.stagePut;
+          game.players.forEach(p => {
+            if (!p.passedOut && !p.allIn && p.id !== cpu.id) {
+              p.actedThisStage = false;
+            }
+          });
+        }
+        cpu.actedThisStage = true;
+        SoundFX.boost();
+        cpu.lastActionText = `上乗せ +${boostVal}pt`;
+        game.statusMessage = `${cpu.name} が ${paid}pt 投入して上乗せしました！`;
+      } else {
+        if (needed <= 0) {
+          SoundFX.click();
+          cpu.actedThisStage = true;
+          cpu.lastActionText = '様子を見る';
+          game.statusMessage = `${cpu.name} は様子を見ました`;
+        } else {
+          SoundFX.medal();
+          const paid = putPointsIntoPool(cpu, needed);
+          cpu.actedThisStage = true;
+          cpu.lastActionText = cpu.allIn ? `全投入 ${paid}pt` : `同額合わせる (${paid}pt)`;
+          game.statusMessage = `${cpu.name} が ${paid}pt 合わせて参加継続！`;
+        }
+      }
+
+      game.currentTurnIdx = (cpu.id + 1) % game.players.length;
+      renderGameUI();
+
+      game.timerId = setTimeout(() => {
+        processNextTurn();
+      }, 620);
+    }
+
+    function advanceStage() {
+      clearGameTimer();
+      game.players.forEach(p => {
+        p.stagePut = 0;
+        p.actedThisStage = false;
+      });
+      game.currentLine = 0;
+      game.stage += 1;
+
+      if (game.stage === 1) {
+        game.revealedCommunityCount = 3;
+      } else if (game.stage === 2) {
+        game.revealedCommunityCount = 4;
+      } else if (game.stage === 3) {
+        game.revealedCommunityCount = 5;
+      } else {
+        resolveRoundShowdown();
+        return;
+      }
+
+      const nextIdx = getNextActivePlayerIdx(game.dealerIdx);
+      if (nextIdx === -1) {
+        // 全員が全投入状態の場合は残りの共通カードを順次オープンして決着へ
+        SoundFX.cardDeal();
+        game.statusMessage = `${STAGE_NAMES[game.stage]}！共通カードが開かれました`;
+        renderGameUI();
+        game.timerId = setTimeout(() => {
+          advanceStage();
+        }, 850);
+        return;
+      }
+
+      game.currentTurnIdx = nextIdx;
+      if (config.mode === 'pass') {
+        game.passPrivacyHidden = true;
+      }
+
+      SoundFX.cardDeal();
+      game.statusMessage = `${STAGE_NAMES[game.stage]}！共通カードが開かれました`;
+      renderGameUI();
+
+      game.timerId = setTimeout(() => {
+        processNextTurn();
+      }, 650);
+    }
+
+    function resolveRoundShowdown(singleWinner = null) {
+      clearGameTimer();
+      game.roundFinished = true;
+      game.awaitingHuman = false;
+      game.passPrivacyHidden = false;
+      game.revealedCommunityCount = 5;
+      document.getElementById('pass-cover-modal').classList.add('hidden');
+
+      const evaluatedMap = {};
+      game.players.forEach(p => {
+        if (!p.passedOut && p.holeCards.length === 2) {
+          evaluatedMap[p.id] = evaluateBestHand([...p.holeCards, ...game.communityCards]);
+        }
+      });
+
+      if (singleWinner) {
+        const gained = game.pool;
+        singleWinner.points += gained;
+        game.winnerIds = [singleWinner.id];
+        game.statusMessage = `🎉 ${singleWinner.name} が +${gained.toLocaleString()} pt 獲得！`;
+
+        if (config.mode === 'solo' && game.players[0].points > bestRecordPoints) {
+          bestRecordPoints = game.players[0].points;
+          localStorage.setItem('texas_poker_best_pt', String(bestRecordPoints));
+          updateBestScoreUI();
+        }
+
+        SoundFX.win();
+        renderGameUI();
+        game.timerId = setTimeout(() => {
+          showRoundResultModal(
+            `🎉 ${singleWinner.name} の勝利！`,
+            `他のプレイヤーが降りたため +${gained.toLocaleString()} pt 獲得！`,
+            evaluatedMap
+          );
+        }, 520);
+        return;
+      }
+
+      const contenders = game.players.filter(p => !p.passedOut && evaluatedMap[p.id]);
+      let bestVec = null;
+      contenders.forEach(p => {
+        const vec = evaluatedMap[p.id].scoreVector;
+        if (!bestVec || compareScoreVectors(vec, bestVec) > 0) {
+          bestVec = vec;
+        }
+      });
+
+      const winners = contenders.filter(p => compareScoreVectors(evaluatedMap[p.id].scoreVector, bestVec) === 0);
+      game.winnerIds = winners.map(w => w.id);
+
+      const share = Math.floor(game.pool / winners.length);
+      let remainder = game.pool - share * winners.length;
+      winners.forEach(w => {
+        const bonus = remainder > 0 ? 1 : 0;
+        if (remainder > 0) remainder--;
+        w.points += share + bonus;
+      });
+
+      if (config.mode === 'solo' && game.players[0].points > bestRecordPoints) {
+        bestRecordPoints = game.players[0].points;
+        localStorage.setItem('texas_poker_best_pt', String(bestRecordPoints));
+        updateBestScoreUI();
+      }
+
+      const winNames = winners.map(w => w.name).join(' ＆ ');
+      const winHandName = evaluatedMap[winners[0].id].name;
+      game.statusMessage = `🎉 ${winNames} が「${winHandName}」で勝利！`;
+
+      SoundFX.win();
+      renderGameUI();
+
+      game.timerId = setTimeout(() => {
+        showRoundResultModal(
+          `🎉 ${winNames} の勝利！`,
+          `「${winHandName}」で +${share.toLocaleString()} pt 獲得！`,
+          evaluatedMap
+        );
+      }, 950);
+    }
+
+    function showRoundResultModal(headline, subline, evaluatedMap) {
+      document.getElementById('res-round-num').textContent = String(game.round);
+      document.getElementById('res-headline').textContent = headline;
+      document.getElementById('res-subline').textContent = subline;
+
+      const listEl = document.getElementById('res-players-list');
+      listEl.innerHTML = '';
+
+      // 勝者を上にして表示
+      const ordered = [...game.players].sort((a, b) => {
+        const aWin = game.winnerIds.includes(a.id) ? 1 : 0;
+        const bWin = game.winnerIds.includes(b.id) ? 1 : 0;
+        if (bWin !== aWin) return bWin - aWin;
+        if (a.passedOut !== b.passedOut) return a.passedOut ? 1 : -1;
+        return b.points - a.points;
+      });
+
+      ordered.forEach(p => {
+        const isWinner = game.winnerIds.includes(p.id);
+        const ev = evaluatedMap[p.id];
+        const sortedHole = [...p.holeCards].sort(compareCardsStrongDesc);
+
+        const row = document.createElement('div');
+        row.className = isWinner
+          ? 'rounded-2xl bg-amber-900/60 border-2 border-amber-300 p-2.5 flex items-center justify-between gap-2 shadow-md'
+          : 'rounded-2xl bg-black/40 border border-white/15 p-2.5 flex items-center justify-between gap-2';
+
+        const cardsHTML = sortedHole.length === 2
+          ? sortedHole.map(c => renderPlayingCardHTML(c, 'sm', isWinner, false)).join('')
+          : `<span class="text-xs text-stone-400 font-bold">手札なし</span>`;
+
+        const handTag = p.passedOut
+          ? `<span class="text-xs font-bold text-stone-400">パスして降りた</span>`
+          : `<span class="text-xs font-black ${isWinner ? 'text-amber-300' : 'text-emerald-300'}">${ev ? ev.name : ''}</span>`;
+
+        row.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xl">${p.avatar}</span>
+            <div class="truncate">
+              <div class="flex items-center gap-1.5">
+                <span class="font-black text-xs sm:text-sm text-white truncate">${p.name}</span>
+                ${isWinner ? '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-stone-950 font-black text-[10px]">WIN</span>' : ''}
+              </div>
+              <div>${handTag}</div>
+              <div class="text-[11px] font-extrabold text-amber-200">所持: ${p.points.toLocaleString()} pt</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            ${cardsHTML}
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      const activeWithPoints = game.players.filter(p => p.points > 0);
+      const isGameOver = game.round >= game.maxRounds || activeWithPoints.length <= 1;
+      document.getElementById('res-next-btn').textContent = isGameOver ? '🏆 最終結果を見る' : '▶ 次のラウンドへ';
+
+      document.getElementById('round-result-modal').classList.remove('hidden');
+    }
+
+    function proceedAfterRoundResult() {
+      SoundFX.click();
+      document.getElementById('round-result-modal').classList.add('hidden');
+      if (!game) return;
+
+      const activeWithPoints = game.players.filter(p => p.points > 0);
+      if (game.round >= game.maxRounds || activeWithPoints.length <= 1) {
+        showFinalResults(false);
+        return;
+      }
+
+      game.dealerIdx = (game.dealerIdx + 1) % game.players.length;
+      startRound(game.round + 1);
+    }
+
+    function showFinalResults(earlyStop = false) {
+      clearGameTimer();
+      document.getElementById('quit-modal').classList.add('hidden');
+      document.getElementById('round-result-modal').classList.add('hidden');
+      document.getElementById('pass-cover-modal').classList.add('hidden');
+
+      const ranked = [...game.players].sort((a, b) => b.points - a.points);
+      document.getElementById('final-summary-text').textContent = earlyStop
+        ? `ラウンド ${game.round} までの結果を集計しました！`
+        : `全 ${game.round} ラウンド終了！優勝は ${ranked[0].name}！`;
+
+      const listEl = document.getElementById('final-ranking-list');
+      listEl.innerHTML = '';
+
+      const rankBadges = ['🥇 1位', '🥈 2位', '🥉 3位', '4位', '5位'];
+      ranked.forEach((p, idx) => {
+        const isFirst = idx === 0;
+        const item = document.createElement('div');
+        item.className = isFirst
+          ? 'rounded-2xl bg-gradient-to-r from-amber-500/35 to-amber-700/35 border-2 border-amber-300 p-3 flex items-center justify-between'
+          : 'rounded-2xl bg-black/40 border border-white/15 p-2.5 flex items-center justify-between';
+        item.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="px-2 py-0.5 rounded-lg font-black text-xs ${isFirst ? 'bg-amber-400 text-stone-950' : 'bg-stone-800 text-amber-200'}">${rankBadges[idx] || `${idx + 1}位`}</span>
+            <span class="text-xl">${p.avatar}</span>
+            <span class="font-black text-sm text-white">${p.name}</span>
+          </div>
+          <span class="font-black text-sm sm:text-base ${isFirst ? 'text-amber-300' : 'text-white'}">${p.points.toLocaleString()} pt</span>
+        `;
+        listEl.appendChild(item);
+      });
+
+      SoundFX.win();
+      document.getElementById('final-result-modal').classList.remove('hidden');
+    }
+
+    function finishGameEarly() {
+      SoundFX.click();
+      showFinalResults(true);
+    }
+
+    function returnToHome() {
+      SoundFX.click();
+      clearGameTimer();
+      game = null;
+      document.getElementById('quit-modal').classList.add('hidden');
+      document.getElementById('round-result-modal').classList.add('hidden');
+      document.getElementById('final-result-modal').classList.add('hidden');
+      document.getElementById('pass-cover-modal').classList.add('hidden');
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('home-screen').classList.remove('hidden');
+      updateBestScoreUI();
+    }
+
+    function restartSameSettings() {
+      SoundFX.click();
+      initiateGameStart();
+    }
+
+    // ==================== メインゲームUI描画 ====================
+    function renderGameUI() {
+      if (!game) return;
+
+      // ヘッダー情報
+      document.getElementById('hud-round').textContent = String(game.round);
+      document.getElementById('hud-max-rounds').textContent = String(game.maxRounds);
+      document.getElementById('hud-stage-badge').textContent = STAGE_NAMES[Math.min(3, game.stage)] || '決着';
+
+      // 中央プール＆基準ライン
+      document.getElementById('table-pool-amount').textContent = `${game.pool.toLocaleString()} pt`;
+      document.getElementById('table-current-line').textContent = `${game.currentLine.toLocaleString()} pt`;
+      document.getElementById('table-status-banner').textContent = game.statusMessage;
+
+      // 共通カード5枚スロット
+      const commRow = document.getElementById('community-cards-row');
+      commRow.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        if (i < game.revealedCommunityCount && game.communityCards[i]) {
+          commRow.innerHTML += renderPlayingCardHTML(game.communityCards[i], 'md', false, false);
+        } else {
+          commRow.innerHTML += renderCardBackHTML('md');
+        }
+      }
+
+      // 順位計算
+      const sortedByPts = [...game.players].sort((a, b) => b.points - a.points);
+      const getRankOf = (playerId) => sortedByPts.findIndex(p => p.id === playerId) + 1;
+
+      const hero = game.players[game.viewingHeroIdx] || game.players[0];
+
+      // 対戦相手座席グリッド
+      const oppGrid = document.getElementById('opponents-grid');
+      oppGrid.innerHTML = '';
+      const opponents = game.players.filter(p => p.id !== hero.id);
+      oppGrid.className = opponents.length <= 2
+        ? 'grid grid-cols-2 gap-2'
+        : 'grid grid-cols-2 sm:grid-cols-4 gap-2';
+
+      opponents.forEach(opp => {
+        const isTurn = !game.roundFinished && game.currentTurnIdx === opp.id;
+        const isDealer = game.dealerIdx === opp.id;
+        const isWinner = game.winnerIds.includes(opp.id);
+        const rankNum = getRankOf(opp.id);
+
+        const card = document.createElement('div');
+        card.className = [
+          'rounded-2xl p-2 border transition-all flex flex-col justify-between gap-1.5',
+          isTurn ? 'seat-active border-amber-300 bg-amber-950/60' : 'border-amber-400/30 bg-black/35',
+          opp.passedOut ? 'opacity-55' : ''
+        ].join(' ');
+
+        let miniCardsHTML = '';
+        if (opp.holeCards.length === 2) {
+          if (game.roundFinished && !opp.passedOut) {
+            const sortedOppHole = [...opp.holeCards].sort(compareCardsStrongDesc);
+            miniCardsHTML = sortedOppHole.map(c => renderPlayingCardHTML(c, 'sm', isWinner, false)).join('');
+          } else {
+            miniCardsHTML = renderCardBackHTML('sm') + renderCardBackHTML('sm');
+          }
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-lg">${opp.avatar}</span>
+              <div class="truncate">
+                <div class="flex items-center gap-1">
+                  <span class="font-black text-xs text-white truncate">${opp.name}</span>
+                  ${isDealer ? '<span class="px-1 rounded bg-amber-300 text-stone-950 font-black text-[9px]">親</span>' : ''}
+                </div>
+                <div class="text-[11px] font-extrabold text-amber-300">${opp.points.toLocaleString()} pt</div>
+              </div>
+            </div>
+            <span class="px-1.5 py-0.5 rounded-full bg-black/50 border border-amber-400/30 text-[10px] font-black text-amber-200 shrink-0">${rankNum}位</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1">${miniCardsHTML}</div>
+            <div class="text-right">
+              <div class="text-[10px] font-bold text-emerald-300">今回: ${opp.stagePut}pt</div>
+              <div class="text-[10px] font-extrabold text-amber-100/90 truncate max-w-[88px]">${opp.lastActionText || '待機中'}</div>
+            </div>
+          </div>
+        `;
+        oppGrid.appendChild(card);
+      });
+
+      // 手前座席（操作プレイヤー）描画
+      const heroBox = document.getElementById('hero-seat-box');
+      const isHeroTurn = !game.roundFinished && game.awaitingHuman && game.currentTurnIdx === hero.id && !game.passPrivacyHidden;
+      heroBox.className = isHeroTurn
+        ? 'rounded-2xl bg-black/40 border-2 border-amber-300 p-2.5 sm:p-3.5 transition-all seat-active'
+        : 'rounded-2xl bg-black/35 border-2 border-amber-400/50 p-2.5 sm:p-3.5 transition-all';
+
+      document.getElementById('hero-avatar').textContent = hero.avatar;
+      document.getElementById('hero-name').textContent = hero.name;
+      document.getElementById('hero-points').textContent = `${hero.points.toLocaleString()} pt`;
+      document.getElementById('hero-stage-put').textContent = `${hero.stagePut.toLocaleString()} pt`;
+      document.getElementById('hero-rank-badge').textContent = `👑 ${getRankOf(hero.id)}位`;
+
+      const dealerBadge = document.getElementById('hero-dealer-badge');
+      if (game.dealerIdx === hero.id) {
+        dealerBadge.classList.remove('hidden');
+      } else {
+        dealerBadge.classList.add('hidden');
+      }
+
+      // 手札2枚（強い順で表示、交代対戦の非表示中は裏面）
+      const holeBox = document.getElementById('hero-hole-cards');
+      holeBox.innerHTML = '';
+      if (hero.holeCards.length === 2) {
+        if (game.passPrivacyHidden) {
+          holeBox.innerHTML = renderCardBackHTML('lg') + renderCardBackHTML('lg');
+        } else {
+          const sortedHeroHole = [...hero.holeCards].sort(compareCardsStrongDesc);
+          const isHeroWin = game.winnerIds.includes(hero.id);
+          holeBox.innerHTML = sortedHeroHole
+            .map(c => renderPlayingCardHTML(c, 'lg', isHeroWin, false))
+            .join('');
+        }
+      }
+
+      // 現在の成立役ラベル
+      const rankLabel = document.getElementById('hero-hand-rank-label');
+      if (game.passPrivacyHidden) {
+        rankLabel.textContent = '非表示中';
+      } else if (hero.passedOut) {
+        rankLabel.textContent = 'パス済み';
+      } else {
+        const visibleForHero = [...hero.holeCards, ...game.communityCards.slice(0, game.revealedCommunityCount)];
+        const bestHero = evaluateBestHand(visibleForHero);
+        rankLabel.textContent = bestHero.name;
+      }
+
+      // アクションボタン表示・活性制御
+      const controlsArea = document.getElementById('action-controls-area');
+      const specBanner = document.getElementById('spectator-banner');
+
+      if (hero.passedOut || hero.allIn || hero.points <= 0 || game.roundFinished) {
+        controlsArea.classList.add('hidden');
+        specBanner.classList.remove('hidden');
+        specBanner.textContent = hero.passedOut
+          ? '👀 パスして降りました。ラウンド終了まで観戦中です...'
+          : hero.allIn
+            ? '🔥 全ポイントを投入済み！カードオープンを待っています...'
+            : '👀 ラウンド進行を見守っています...';
+      } else {
+        controlsArea.classList.remove('hidden');
+        specBanner.classList.add('hidden');
+
+        const { minBoost, maxBoost, neededToMatch } = getHeroBoostBounds(hero);
+        game.boostAmount = Math.min(maxBoost, Math.max(minBoost, game.boostAmount));
+        document.getElementById('boost-amount-display').textContent = `${game.boostAmount.toLocaleString()} pt`;
+
+        const baseBoostArrow = 'btn-toy w-7 h-7 rounded-lg bg-amber-900/90 border border-amber-400/50 text-amber-100 font-black text-xs';
+        setArrowLimitState(document.getElementById('btn-boost-dec'), !isHeroTurn || game.boostAmount <= minBoost, baseBoostArrow);
+        setArrowLimitState(document.getElementById('btn-boost-inc'), !isHeroTurn || game.boostAmount >= maxBoost, baseBoostArrow);
+
+        const btnPass = document.getElementById('btn-pass');
+        const btnMatch = document.getElementById('btn-match');
+        const btnBoost = document.getElementById('btn-boost');
+
+        btnPass.disabled = !isHeroTurn;
+        btnMatch.disabled = !isHeroTurn;
+
+        if (neededToMatch <= 0) {
+          btnMatch.textContent = '様子を見る';
+        } else if (neededToMatch >= hero.points) {
+          btnMatch.textContent = `全投入 (${hero.points}pt)`;
+        } else {
+          btnMatch.textContent = `同額合わせる (${neededToMatch}pt)`;
+        }
+
+        const canBoost = isHeroTurn && hero.points > neededToMatch;
+        btnBoost.disabled = !canBoost;
+        btnBoost.textContent = canBoost ? `上乗せ (+${game.boostAmount}pt)` : '上乗せ不可';
+      }
+    }
+
+    // 初期化
+    window.addEventListener('DOMContentLoaded', () => {
+      updateBestScoreUI();
+      updateSetupArrowHighlights();
+    });
+  </script>
+</body>
+</html>
